@@ -1,0 +1,24 @@
+# Binaries
+/forager
+/bin/
+/dist/
+
+# Local config — never commit real keys. config.example.env is the template.
+.env
+*.env
+!config.example.env
+
+# Go tooling
+*.test
+*.out
+coverage.html
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.pii-patterns
+
+# Local make settings (e.g. HOST for `make ship`); never committed.
+local.mk
