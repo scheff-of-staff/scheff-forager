@@ -100,7 +100,7 @@ a gitignored `local.mk` (`HOST = <server>`).
 
 ```
 make check
-make ship VERSION=0.5.0
+make ship VERSION=0.5.1
 ```
 
 `make ship` builds for `linux/amd64` (set `PLATFORM=linux/arm64` for an
@@ -108,6 +108,12 @@ arm64 server), then runs `docker save | gzip | ssh $HOST 'gunzip | docker load'`
 Then in the scheffofstaff repo, bump `scheff_forager_image_tag` (or
 `FORAGER_IMAGE_TAG` in `.env`), `make deploy`, and on the server
 `make research-up`.
+
+**Published images.** `ghcr.io/scheff-of-staff/scheff-forager` has amd64 and arm64
+builds of each release, so a server can pull instead of `make ship`.
+Maintainers publish with `make release VERSION=x.y.z` after
+`docker login ghcr.io` (a token with `write:packages`); it tags the
+version and `latest`.
 
 `make release` (multi-arch push to GHCR) exists for anyone publishing
 the image, but isn't used for Scheff.
