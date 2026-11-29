@@ -111,9 +111,13 @@ Then in the scheffofstaff repo, bump `scheff_forager_image_tag` (or
 
 **Published images.** `ghcr.io/scheff-of-staff/scheff-forager` has amd64 and arm64
 builds of each release, so a server can pull instead of `make ship`.
-Maintainers publish with `make release VERSION=x.y.z` after
-`docker login ghcr.io` (a token with `write:packages`); it tags the
-version and `latest`.
+Releases come from GitHub Actions
+([`release.yml`](.github/workflows/release.yml)): bump `VERSION` in the
+Makefile through a pull request, then push a matching tag
+(`git tag vX.Y.Z && git push origin vX.Y.Z`). The workflow runs the
+checks, refuses a tag that doesn't match the Makefile, and pushes the
+version and `latest` for amd64 and arm64. `make release` still
+publishes by hand after `docker login ghcr.io`.
 
 `make release` (multi-arch push to GHCR) exists for anyone publishing
 the image, but isn't used for Scheff.
