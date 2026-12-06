@@ -105,8 +105,9 @@ make ship VERSION=0.5.1
 
 `make ship` builds for `linux/amd64` (set `PLATFORM=linux/arm64` for an
 arm64 server), then runs `docker save | gzip | ssh $HOST 'gunzip | docker load'`.
-Then in the scheffofstaff repo, bump `scheff_forager_image_tag` (or
-`FORAGER_IMAGE_TAG` in `.env`), `make deploy`, and on the server
+Then in the scheff-of-staff hub, set `scheff_forager_image_tag` in your
+`settings.yml` (the deploy rewrites the server's `.env`, so an edit
+there doesn't last), `make deploy`, and on the server
 `make research-up`.
 
 **Published images.** `ghcr.io/scheff-of-staff/scheff-forager` has amd64 and arm64
