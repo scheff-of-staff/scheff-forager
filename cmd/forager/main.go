@@ -34,7 +34,9 @@ import (
 	"github.com/scheff-of-staff/scheff-forager/internal/registry"
 )
 
-const version = "0.5.0"
+// version is set at build time: -ldflags "-X main.version=…" (Makefile
+// VERSION, passed through the Dockerfile). A plain go build says "dev".
+var version = "dev"
 
 type config struct {
 	Listen          string
