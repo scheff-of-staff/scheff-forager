@@ -1,10 +1,10 @@
-VERSION ?= 0.5.1
+VERSION ?= 0.5.2
 IMAGE   ?= ghcr.io/scheff-of-staff/scheff-forager
 
 .PHONY: build test vet check run image release ship clean pii-scan
 
 build:
-	go build -trimpath -o bin/forager ./cmd/forager
+	go build -trimpath -ldflags="-X main.version=$(VERSION)" -o bin/forager ./cmd/forager
 
 test:
 	go test ./...
@@ -25,7 +25,7 @@ SOURCE_URL ?= $(subst ghcr.io/,https://github.com/,$(IMAGE))
 # `make release` pushes; the release workflow's dry run sets it empty.
 RELEASE_OUTPUT ?= --push
 release:
-	docker buildx build --platform linux/amd64,linux/arm64 \
+	docker buildx build --platform linux/amd64,linux/arm64 --build-arg VERSION=$(VERSION) \
 		--annotation "index:org.opencontainers.image.source=$(SOURCE_URL)" \
 		--annotation "index:org.opencontainers.image.description=Pluggable source gathering for research pipelines" \
 		--annotation "index:org.opencontainers.image.licenses=Apache-2.0" \
@@ -39,12 +39,12 @@ PLATFORM ?= linux/amd64
 -include local.mk
 ship:
 	@test -n "$(HOST)" || { echo "set HOST: make ship HOST=<server>, or HOST = <server> in local.mk"; exit 2; }
-	docker buildx build --platform $(PLATFORM) -t $(IMAGE):$(VERSION) --load .
+	docker buildx build --platform $(PLATFORM) --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) --load .
 	docker save $(IMAGE):$(VERSION) | gzip | ssh $(HOST) 'gunzip | docker load'
 
 # Local single-arch image for testing on this machine.
 image:
-	docker build -t $(IMAGE):$(VERSION) .
+	docker build --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) .
 
 clean:
 	rm -rf bin
