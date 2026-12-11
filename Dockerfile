@@ -3,7 +3,7 @@
 # No shell, no package manager, no secrets baked in — configuration is
 # environment-only at run time.
 
-FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine AS build
 ARG TARGETOS TARGETARCH
 ARG VERSION=dev
 WORKDIR /src

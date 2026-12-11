@@ -1,4 +1,4 @@
-VERSION ?= 0.5.2
+VERSION ?= 0.5.3
 IMAGE   ?= ghcr.io/scheff-of-staff/scheff-forager
 
 .PHONY: build test vet check run image release ship clean pii-scan
