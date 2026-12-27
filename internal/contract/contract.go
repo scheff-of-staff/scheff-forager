@@ -67,6 +67,18 @@ type GatherRequest struct {
 	// returned in EvidenceDoc.Raw, for consumers that hand the file
 	// itself to a model. Only RawMIMEAllowed values; empty means none.
 	RawMIME []string `json:"raw_mime,omitempty"`
+	// Tags are usage labels for the model calls made on this request's
+	// behalf: `key:value` strings such as `kind:research` or
+	// `project:<slug>`, forwarded to the model gateway on every call so
+	// the caller's project is charged for them. Optional; at most
+	// MaxTags. Forager adds its own `service:forager` and
+	// `stage:gather-score`, replacing any `service:` or `stage:` tag the
+	// caller sent (contract 0.6).
+	Tags []string `json:"tags,omitempty"`
+	// Session names the caller's run (`<kind>/<slug>/<run>`), forwarded
+	// as the gateway's session id so the calls of one run group together.
+	// Optional (contract 0.6).
+	Session string `json:"session,omitempty"`
 }
 
 // RawMIMEAllowed is the set of types raw_mime may name. Kept small on
@@ -95,6 +107,9 @@ func (r *GatherRequest) Validate() error {
 	}
 	if r.Directive == "" {
 		return errors.New("directive is required")
+	}
+	if err := r.validateLabels(); err != nil {
+		return err
 	}
 	r.Queries = cleanStrings(r.Queries, MaxQueries)
 	r.Seeds = cleanStrings(r.Seeds, MaxSeeds)
