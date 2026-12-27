@@ -1,6 +1,6 @@
 # forager contract
 
-Version: **0.5**. These shapes change only with a version bump
+Version: **0.6**. These shapes change only with a version bump
 and a note here; everything under `internal/` is free to change.
 
 ## Request — `POST /gather`
@@ -18,7 +18,9 @@ and a note here; everything under `internal/` is free to change.
   },
   "providers": ["seeds"],
   "callback": "http://runner:8080/gather-results",
-  "raw_mime": ["application/pdf"]
+  "raw_mime": ["application/pdf"],
+  "tags": ["kind:research", "project:solar-panels"],
+  "session": "research/solar-panels/20261226T100000Z"
 }
 ```
 
@@ -33,6 +35,8 @@ and a note here; everything under `internal/` is free to change.
 | `providers` | no | subset of the enabled providers, run in order; unknown name → 400 |
 | `raw_mime` | no | MIME types whose original bytes come back in `raw`. Only `application/pdf` is accepted (anything else → 400). Default: none |
 | `callback` | no | when set, response is `202 {"id","status":"accepted"}` and the result is POSTed here with `X-Forager-Token` set to **the calling caller's own token** |
+| `tags` | no | usage labels (0.6): `key:value` strings, lower-case key, value of letters, digits, `.`, `_`, `/` and `-` (up to 64), at most 16; trimmed and deduped. Forwarded as `x-litellm-tags` on every model call made for the request, with forager's own `service:forager` and `stage:gather-score` in place of any `service:` or `stage:` tag sent. Anything else → 400 |
+| `session` | no | usage session (0.6): the caller's run, `<kind>/<slug>/<run>` in the same characters (up to 128); forwarded as `x-litellm-session-id`. Anything else → 400 |
 
 Unknown JSON fields are rejected (400) so a misspelled key cannot
 silently become a no-op.
@@ -128,6 +132,13 @@ proxy (LiteLLM), so swapping gpt-4o-mini for a local Gemma-class model
 is a proxy config change, not a forager change. Calls use
 `temperature: 0` and `response_format: json_object`.
 
+Every call carries usage labels as headers (0.6): the request's `tags`
+with `service:forager` and `stage:gather-score`, and its `session`
+when given, so the gateway's spend log attributes forager's model
+calls to the caller's project and run. The labels are headers only;
+the model never sees them. They hold slugs and ids, never titles or
+text.
+
 ## Address guard (0.3)
 
 The `http` fetcher refuses to connect to non-public addresses
@@ -147,6 +158,9 @@ framing when they read `text` or `summary` into their own prompts.
 
 ## Changelog
 
+- **0.6:** `tags` and `session` request fields, forwarded as usage
+  labels on every model call (`x-litellm-tags`, `x-litellm-session-id`);
+  forager adds `service:forager` and `stage:gather-score`.
 - **0.5:** one token per caller (`FORAGER_TOKENS`), per-caller
   provider limits (403), callbacks signed with the caller's own token.
   The single `FORAGER_TOKEN` still works as caller `default`.

@@ -20,6 +20,7 @@ import (
 	"github.com/scheff-of-staff/scheff-forager/internal/contract"
 	"github.com/scheff-of-staff/scheff-forager/internal/discovery"
 	"github.com/scheff-of-staff/scheff-forager/internal/fetch"
+	"github.com/scheff-of-staff/scheff-forager/internal/llm"
 	"github.com/scheff-of-staff/scheff-forager/internal/process"
 	"github.com/scheff-of-staff/scheff-forager/internal/registry"
 )
@@ -69,6 +70,10 @@ func (p *Pipeline) Run(ctx context.Context, req contract.GatherRequest) (*contra
 	if len(p.set.Fetchers) == 0 {
 		return nil, errors.New("no fetchers enabled")
 	}
+
+	// Every model call this run makes carries the caller's usage labels
+	// and forager's own name and stage (Scheff contracts, "Usage labels").
+	ctx = llm.WithLabels(ctx, runLabels(req))
 
 	res := &contract.GatherResult{ID: req.ID, Docs: []contract.EvidenceDoc{}}
 	var mu sync.Mutex

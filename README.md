@@ -161,6 +161,12 @@ silently drop a source.
 response is `202 {"id","status":"accepted"}` and the result is POSTed
 to the callback with the same `X-Forager-Token`.
 
+A request may carry `tags` and `session` (contract 0.6): usage labels
+that forager forwards as headers on every model call it makes for the
+request, adding `service:forager` and `stage:gather-score`, so the
+gateway's spend log attributes those calls to the caller's project and
+run. Labels are slugs and ids only; the model never sees them.
+
 `GET /healthz`: version and enabled plugins.
 
 Shapes are in [docs/contract.md](docs/contract.md). That contract is
